@@ -1,0 +1,6 @@
+{
+  "name": "clipcabinet",
+  "description": "Make your agent an expert at consuming ClipCabinet clips: find, read, ingest, and cite screen recordings and screenshots via the ClipCabinet MCP tools.",
+  "version": "0.1.0",
+  "author": { "name": "ClipCabinet", "url": "https://clipcabinet.com" }
+}
