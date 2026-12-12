@@ -11,7 +11,7 @@ Auth: a Bearer API token, minted by the user in Settings then API tokens.
   results, but a full batch within a kind may still omit older clips.
   Moving the lower bound forward cannot retrieve older records. Report the
   limitation and use search for a specific clip. Never mutate clips to page.
-- `search_recordings(query, kind?)` — semantic search over the title+summary
+- `search_recordings(query, kind?, limit?)` — semantic search over the title+summary
   embedding. Returns ranked clips with `kind`.
 - `get_recording(id)` — full details. For `kind="video"`: metadata, transcript
   turns, sampled frames with captions, artifacts, and 1-hour signed URLs
@@ -27,18 +27,24 @@ Auth: a Bearer API token, minted by the user in Settings then API tokens.
   `anchor.type="clip"` targets the entire video, with no pin or timestamped frame. Its legacy `timestampMs=0` is a storage placeholder, not a target at the start of the video.
   `anchor.type="image"` applies to the whole screenshot and the legacy flat coordinate
   fields are null. `onText` is resolved only for point anchors. `cite` and
-  `frameUrl` identify the attached frame/image. `frameUrl` is `null` only if
-  extraction wasn't possible (e.g. no video track).
-- `search_within_recording(id, query)` — semantic search across one clip's
+  `frameUrl` identify the attached frame/image. `frameUrl` is null for
+  whole-video comments and when no image is available.
+- `search_within_recording(id, query, limit?)` — semantic search across one clip's
   transcript turns and frame captions; returns top hits with timestamps and a
   `{recordingId}@{timestampMs}` cite.
-- `get_frame(id, timestampMs)` — the frame PNG nearest the timestamp as a 1-hour
+- `get_frame(recordingId, timestampMs)` — the frame PNG nearest the timestamp as a 1-hour
   signed URL plus its caption.
-- `get_audio_clip(id, startMs, endMs)` — a 1-hour signed URL for the extracted
+- `get_audio_clip(recordingId, startMs, endMs)` — a 1-hour signed URL for the extracted
   audio segment. Screenshot clips have no audio; this returns
   `{ error: "audio_unavailable" }` instead of throwing.
-- `list_artifacts(query?)` — cross-clip artifact search: every URL, error, code
-  snippet, file path, or ticket id, each with surrounding context and a cite.
+- `list_artifacts(kind?, since?, limit?)` lists extracted URLs, errors, code
+  snippets, file paths and ticket IDs. Filter by artifact kind or recording
+  creation date. The default limit is 50 and the maximum is 200. To find a
+  particular string, filter the returned values locally.
+
+Both search tools default to 10 results and accept up to 50.
+Use named arguments. Frame and audio tools take `recordingId`, while
+`get_recording` and `search_within_recording` take `id`.
 
 Signed URLs expire in one hour. Fetch them promptly.
 

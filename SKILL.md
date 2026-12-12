@@ -85,7 +85,7 @@ audio.
 | `get_frame` | Get a frame PNG (signed URL) + caption to run vision on. |
 | `get_audio_clip` | Get a signed URL for an audio segment `[startMs, endMs]`. |
 | `list_recordings` | Browse or filter the library by `kind` (`video` or `screenshot`). Caps at 100 per call — see `references/mcp-tools.md` before treating one page as the whole library. |
-| `list_artifacts` | Cross-clip search of every URL, error, code snippet, file path, or ticket id. |
+| `list_artifacts` | List extracted URLs, errors, code, file paths or tickets by kind and date. |
 
 See `references/mcp-tools.md` for arguments and output shapes.
 
