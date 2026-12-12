@@ -1,0 +1,43 @@
+name: Publish ClipCabinet to MCP Registry
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: clipcabinet-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'failpunk/clipcabinet-skill' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install verified publisher
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.26/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
+          echo "0236fbded8db89b856ac1497158895350e29343e57d6106647ee30cd570af2e6  publisher.tgz" | sha256sum -c -
+          tar xzf publisher.tgz mcp-publisher
+      - name: Check the production card and validate metadata
+        run: |
+          curl --fail --silent --show-error --retry 3 https://clipcabinet.com/.well-known/mcp/server-card.json -o card.json
+          jq -e --slurpfile card card.json '
+            .name == "io.github.failpunk/clipcabinet" and
+            .version == $card[0].serverInfo.version and
+            .remotes[0].url == $card[0].transport.endpoint and
+            .remotes[0].type == $card[0].transport.type and
+            .remotes[0].headers[0].isSecret == true and
+            .remotes[0].headers[0].isRequired == true and
+            (.remotes[0].headers[0] | has("value") | not)
+          ' server.json
+          ./mcp-publisher validate
+      - name: Publish with short-lived GitHub identity
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

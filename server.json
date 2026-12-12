@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.failpunk/clipcabinet",
+  "title": "ClipCabinet",
+  "description": "Search recordings, inspect pinned feedback and upload screenshots from your coding agent.",
+  "websiteUrl": "https://clipcabinet.com/docs/mcp",
+  "version": "0.1.0",
+  "remotes": [{
+    "type": "streamable-http",
+    "url": "https://mcp.clipcabinet.com/mcp",
+    "headers": [{
+      "name": "Authorization",
+      "description": "Enter Bearer followed by a space and your ClipCabinet API token for the selected space.",
+      "isRequired": true,
+      "isSecret": true
+    }]
+  }]
+}
